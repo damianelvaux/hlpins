@@ -24,13 +24,13 @@ Collectable pins, titles and name plates for **HogwartsMP (ArcaneMP)** servers, 
 
 ## Install
 
-1. Put this folder in your server's `resources` folder as `resources/hogwarts-pins`. Either clone it there:
+1. Put this folder in your server's `resources` folder as `resources/hogwarts-pins`. The folder **must** be called `hogwarts-pins`, whatever this repository is called, because the pages load their files from that path. Either clone it there:
 
    ```
-   git clone https://github.com/<you>/hogwarts-pins.git resources/hogwarts-pins
+   git clone https://github.com/damianelvaux/hlpins.git resources/hogwarts-pins
    ```
 
-   or download the ZIP and unpack it there.
+   or use **Code > Download ZIP**, unpack it, and rename the folder inside (for example `hlpins-main`) to `hogwarts-pins`.
 2. Start the server once. The log should show `Loaded 7 pins` and `Pin tables ready`.
 3. Give your staff access in `data/hogwarts-pins.json`. See [Giving staff access](docs/GUIDE.md#giving-staff-access).
 4. Restart the server.
