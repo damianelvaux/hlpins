@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<!-- hogwarts-pins: the name plates (badge, title and name) drawn above every player's head. -->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; pointer-events: none; }
+  @font-face { font-family: "Optimus Princeps"; src: url("fonts/OptimusPrinceps.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "Optimus Princeps"; src: url("fonts/OptimusPrincepsSemiBold.ttf") format("truetype"); font-weight: 600 900; }
+  /* Bespoke name plate: badge, title and name stacked, standing on the projected point above the head. */
+  .pin { position: absolute; left: 0; top: 0; will-change: transform; transform-origin: 0 0; display: none;
+    flex-direction: column; align-items: center; font-family: "Optimus Princeps", Georgia, serif; text-align: center; white-space: nowrap; }
+  .pin .badge { width: 60px; margin-bottom: 1px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85)); }
+  .pin .badge .pfx { width: 100%; }
+  .pin .badge svg { display: block; width: 100%; height: auto; }
+  .pin .title { font-size: 15px; letter-spacing: 1px; font-variant: small-caps; color: #e9d6a0; line-height: 1.05;
+    text-shadow: 0 0 3px #000, 0 0 6px rgba(0,0,0,0.7), 0 1px 2px #000; }
+  .pin .name { font-size: 21px; font-weight: 600; color: #f6ecd2; line-height: 1.1; padding: 0 4px;
+    text-shadow: 0 0 3px #000, 0 0 8px rgba(0,0,0,0.75), 0 1px 2px #000; }
+  /* Title colours and effects (set by staff in the Staff tab). --tc is the title colour. */
+  .pin .title { --tc: #e9d6a0; position: relative; color: var(--tc); }
+  .fx-glow { text-shadow: 0 0 4px var(--tc), 0 0 10px var(--tc), 0 1px 2px #000 !important; }
+  .fx-pulse { animation: fxPulse 2.2s ease-in-out infinite; }
+  @keyframes fxPulse { 0%, 100% { text-shadow: 0 0 3px #000, 0 1px 2px #000; } 50% { text-shadow: 0 0 6px var(--tc), 0 0 14px var(--tc), 0 1px 2px #000; } }
+  .fx-shimmer { animation: fxShimmer 2.8s linear infinite; }
+  @keyframes fxShimmer { 0%, 70%, 100% { filter: brightness(1); } 80% { filter: brightness(1.9); } 88% { filter: brightness(1.2); } }
+  .fx-rainbow { animation: fxRainbow 6s linear infinite; }
+  @keyframes fxRainbow { 0% { color: #ff6b6b; } 17% { color: #ffb84d; } 33% { color: #fff06b; } 50% { color: #6bff8f; } 67% { color: #6bc8ff; } 83% { color: #c58bff; } 100% { color: #ff6b6b; } }
+  .fx-flame { color: #ffd27a; animation: fxFlame 0.9s ease-in-out infinite alternate; }
+  @keyframes fxFlame { 0% { text-shadow: 0 0 3px #000, 0 -1px 4px #ff9a2e, 0 -3px 8px #ff5a1a, 0 -6px 12px rgba(255,60,10,0.6); }
+    100% { text-shadow: 0 0 3px #000, 0 -2px 6px #ffc04a, 0 -5px 10px #ff6a1a, 0 -9px 16px rgba(255,80,10,0.5); } }
+  .fx-frost { text-shadow: 0 0 4px #bfe8ff, 0 0 10px #7cc8ff, 0 1px 2px #000 !important; }
+  .spark { position: absolute; font-size: 10px; line-height: 1; color: #fff6d0; text-shadow: 0 0 4px #ffe8a0, 0 0 8px #ffd25a; opacity: 0;
+    animation: fxTwinkle 1.8s ease-in-out infinite; pointer-events: none; }
+  .fx-frost .spark { color: #eaf8ff; text-shadow: 0 0 4px #bfe8ff, 0 0 8px #7cc8ff; }
+  @keyframes fxTwinkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1) rotate(60deg); } 60% { opacity: 0.8; } }
+  .pin .rule { width: 70%; height: 1px; margin-top: 2px; background: linear-gradient(90deg, transparent, rgba(233,214,160,0.85), transparent); }
+</style>
+<script src="pinart.js"></script>
+</head>
+<body>
+<script>
+(() => {
+  const send = (name, payload) => { try { callEvent(name, JSON.stringify(payload || {})); } catch (_) {} };
+  function pinSVG(p, size) { return window.PinArt.badge(p, size, true); } // ui/pinart.js: cast antique-metal badges
+  
+  // id -> { node, key }
+  const shown = new Map();
+  window.addEventListener("pins", (e) => {
+    const pins = (e.detail && e.detail.pins) || {};
+    for (const [id, s] of shown) if (!pins[id] || pins[id].key !== s.key) { s.node.remove(); shown.delete(id); }
+    for (const [id, p] of Object.entries(pins)) {
+      if (shown.has(id)) continue;
+      const node = document.createElement("div");
+      node.className = "pin";
+      const part = (cls, text) => { const d = document.createElement("div"); d.className = cls; if (text) d.textContent = text; node.append(d); return d; };
+      // badge width: 60 px up close, times the pin's overall size from the Pin Editor
+      if (p.metal) { const b = part("badge"); const w = Math.round(60 * Math.max(0.5, Math.min(2, Number(p.scale) || 1))); b.style.width = `${w}px`; b.append(pinSVG(p, w)); }
+      if (p.title) {
+        const t = part("title", p.title);
+        if (/^#[0-9a-f]{6}$/i.test(p.colour || "")) t.style.setProperty("--tc", p.colour);
+        if (p.titleEffect) t.classList.add(`fx-${p.titleEffect}`);
+        if (p.titleEffect === "sparkle" || p.titleEffect === "frost") {
+          const spots = [[-8, -4], [12, 62], [30, -6], [52, 70], [74, -2], [96, 58], [106, 10]];
+          spots.forEach(([x, y], i) => { const s = document.createElement("span"); s.className = "spark"; s.textContent = i % 2 ? "\u2727" : "\u2726";
+            s.style.left = `${x}%`; s.style.top = `${y}%`; s.style.animationDelay = `${(i * 0.37) % 1.8}s`; s.style.fontSize = `${8 + (i % 3) * 2}px`; t.append(s); });
+        }
+      }
+      if (p.name) { part("name", p.name); part("rule"); }
+      document.body.append(node);
+      shown.set(id, { node, key: p.key });
+    }
+  });
+  // Positions arrive about 30 times a second; each plate glides towards its latest target every display frame
+  // (time-based easing), so it moves smoothly instead of stepping. Big jumps (a new plate, a teleport) snap.
+  window.addEventListener("pin-pos", (e) => {
+    const pos = (e.detail && e.detail.pos) || {};
+    const W = window.innerWidth, H = window.innerHeight;
+    for (const [id, s] of shown) {
+      const q = pos[id];
+      if (!q) { if (s.vis) { s.node.style.display = "none"; s.vis = false; } s.cur = null; continue; }
+      const k = Math.max(0.45, Math.min(1, q.s / 40)); // q.s: badge size for the distance (40 up close)
+      s.tgt = { x: q.x * W, y: q.y * H, k };
+      if (!s.cur || Math.hypot(s.tgt.x - s.cur.x, s.tgt.y - s.cur.y) > 160) s.cur = { ...s.tgt };
+      if (!s.vis) { s.node.style.display = "flex"; s.vis = true; }
+    }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(glide); }
+  });
+  let raf = 0, last = 0;
+  function glide(now) {
+    const dt = Math.min(100, now - last); last = now;
+    const a = 1 - Math.exp(-dt / 28); // reaches the target in roughly 3 frames
+    let moving = false;
+    for (const s of shown.values()) {
+      if (!s.vis || !s.cur || !s.tgt) continue;
+      s.cur.x += (s.tgt.x - s.cur.x) * a; s.cur.y += (s.tgt.y - s.cur.y) * a; s.cur.k += (s.tgt.k - s.cur.k) * a;
+      if (Math.abs(s.tgt.x - s.cur.x) > 0.3 || Math.abs(s.tgt.y - s.cur.y) > 0.3) moving = true;
+      s.node.style.opacity = String(Math.max(0.55, s.cur.k));
+      s.node.style.transform = `translate(${s.cur.x.toFixed(1)}px, ${s.cur.y.toFixed(1)}px) scale(${s.cur.k.toFixed(3)}) translate(-50%, -100%)`;
+    }
+    raf = moving ? requestAnimationFrame(glide) : 0;
+  }
+  send("pins-ready");
+})();
+</script>
+</body>
+</html>

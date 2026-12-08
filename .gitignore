@@ -1,0 +1,9 @@
+# server runtime files (made when the resource runs)
+data/
+logs/
+# editor backups and OS clutter
+*.bak*
+*.orig
+node_modules/
+.DS_Store
+Thumbs.db

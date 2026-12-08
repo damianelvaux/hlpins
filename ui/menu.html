@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- hogwarts-pins: the pins window. My pins (wear one), Award (staff: give, take, wear, titles) and the Pin Editor. -->
+<style>
+  @font-face { font-family: "Optimus Princeps"; src: url("fonts/OptimusPrinceps.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "Optimus Princeps"; src: url("fonts/OptimusPrincepsSemiBold.ttf") format("truetype"); font-weight: 600 900; }
+  :root { --ink: #2b1d0e; --ink-soft: #5a4630; --wax: #8a1f1c; --gold: #b08a3e; --line: rgba(110,72,30,0.45); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: rgba(10,6,2,0.55); font-family: "Palatino Linotype", Georgia, serif; color: var(--ink); user-select: none; }
+  .book { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(1180px, 92vw); height: min(760px, 88vh); display: flex; flex-direction: column;
+    background: radial-gradient(ellipse at 50% 40%, #f6ebcd 0%, #ecdcb2 60%, #dcc58f 100%); border: 1px solid #8a6a32; border-radius: 6px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 0 0 4px rgba(246,235,205,0.9), inset 0 0 0 5px var(--line), inset 0 0 60px rgba(120,80,30,0.25); }
+  header { display: flex; align-items: center; padding: 18px 28px 6px; }
+  header h1 { margin: 0; flex: 1; font-family: "Optimus Princeps", Georgia, serif; font-weight: 600; font-size: 34px; color: var(--wax); letter-spacing: 1px; }
+  header .x { width: 36px; height: 36px; font-size: 20px; cursor: pointer; background: rgba(255,250,235,0.5); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); }
+  nav { display: flex; gap: 6px; padding: 0 28px; border-bottom: 1px solid var(--line); }
+  nav button { font-family: Constantia, "Palatino Linotype", Georgia, serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1.4px; font-size: 16px; padding: 9px 18px;
+    cursor: pointer; background: rgba(255,250,235,0.35); border: 1px solid var(--line); border-bottom: none; border-radius: 4px 4px 0 0; color: var(--ink); }
+  nav button.on { color: var(--wax); background: rgba(255,250,235,0.75); box-shadow: inset 0 -3px 0 var(--wax); }
+  main { flex: 1; overflow-y: auto; padding: 18px 28px 24px; }
+  h2 { font-family: "Optimus Princeps", Georgia, serif; font-weight: 600; color: var(--wax); font-size: 26px; margin: 0 0 6px; }
+  h3 { font-family: "Optimus Princeps", Georgia, serif; font-weight: 600; font-size: 20px; margin: 18px 0 6px; }
+  .hint { color: var(--ink-soft); font-style: italic; font-size: 16px; margin: 4px 0 12px; }
+  .muted { color: var(--ink-soft); font-style: italic; }
+  input, select { font: inherit; font-size: 17px; padding: 5px 8px; color: var(--ink); background: rgba(255,252,242,0.85); border: 1px solid var(--line); border-radius: 3px; }
+  input.wide { flex: 1; min-width: 220px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+  .btn { font: inherit; font-size: 17px; padding: 5px 14px; cursor: pointer; color: var(--ink); white-space: nowrap; border: 1px solid #8a6a32; border-radius: 3px;
+    background: linear-gradient(#f7ecd0, #e2cc96); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 2px rgba(60,35,10,0.3); }
+  .btn:hover { filter: brightness(1.06); }
+  .btn.wax { color: #f8e6bd; border-color: #5a1210; background: linear-gradient(#a8332c, #7a1a16); }
+  .group { border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px 10px; margin: 10px 0; background: rgba(255,250,235,0.25); }
+  .group > .gt { font-variant: small-caps; letter-spacing: 1px; font-weight: bold; color: var(--ink-soft); }
+  label.toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .setting { display: flex; align-items: center; gap: 10px; } .setting > span:first-child { width: 130px; }
+  /* My pins */
+  .worn { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; min-height: 60px; }
+  .pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .pincard { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 8px; border-radius: 10px; border: 1px solid rgba(110,78,36,0.3); background: rgba(255,255,255,0.18); cursor: pointer; }
+  .pincard:hover { background: rgba(255,255,255,0.32); }
+  .pincard.isworn { box-shadow: 0 0 0 2px var(--wax); background: rgba(255,255,255,0.35); }
+  .pincard.locked { cursor: default; }
+  .pincard.locked svg { filter: grayscale(1) brightness(0.8); opacity: 0.35; }
+  .pn { font-weight: 600; font-size: 19px; }
+  .pr { font-size: 15px; font-variant: small-caps; letter-spacing: 1.5px; font-weight: 600; margin-top: -4px; }
+  .r-common { color: #6b6253; } .r-uncommon { color: #2f7a3a; } .r-rare { color: #2b5ea8; } .r-epic { color: #7a3aa8; } .r-legendary { color: #b36b00; text-shadow: 0 0 6px rgba(255,190,60,0.55); }
+  .pd { font-size: 16px; color: var(--ink-soft); line-height: 1.35; }
+  .pb { font-size: 15px; color: #2f6a3a; }
+  .ps { font-size: 16px; color: var(--wax); font-variant: small-caps; }
+  /* Pin Editor */
+  .pin-ed { display: grid; grid-template-columns: 1fr 220px; gap: 16px; align-items: start; }
+  .pin-prev { position: sticky; top: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px; border-radius: 4px; background: rgba(255,250,235,0.45); border: 1px solid rgba(176,138,62,0.6); text-align: center; }
+  .pin-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+  .pin-list button { display: flex; flex-direction: column; align-items: center; width: 104px; padding: 6px 4px; font: inherit; font-size: 15px; background: rgba(255,250,235,0.3); border: 1px solid rgba(176,138,62,0.5); border-radius: 4px; cursor: pointer; color: var(--ink); }
+  .pin-list button.on { border-color: var(--wax); box-shadow: inset 0 0 0 1px var(--wax); background: rgba(184,145,63,0.2); }
+  .pin-list .tag { font-size: 13px; color: var(--wax); }
+  #toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 8px 18px; border-radius: 4px; background: rgba(40,26,10,0.92); color: #f6ecd2; font-size: 17px; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 80%; text-align: center; }
+  #toast.show { opacity: 1; } #toast.err { background: rgba(110,20,16,0.95); }
+</style>
+<script src="pinart.js"></script>
+</head>
+<body>
+<div class="book">
+  <header><h1>Pins</h1><button class="x" id="close" title="Close (Esc)">&#x2715;</button></header>
+  <nav id="tabs"></nav>
+  <main id="main"><p class="muted">Opening your pin case...</p></main>
+</div>
+<div id="toast"></div>
+<script>
+(() => {
+  const send = (name, payload) => { try { callEvent(name, JSON.stringify(payload || {})); } catch (_) {} };
+  const on = (name, fn) => window.addEventListener(name, (e) => fn(e.detail || {}));
+  const $ = (id) => document.getElementById(id);
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null) continue;
+      if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  }
+  const input = (ph, cls) => el("input", { placeholder: ph, class: cls });
+  const select = (opts, blank) => { const s = el("select"); if (blank) s.append(el("option", { value: "", text: blank })); for (const [v, t] of opts) s.append(el("option", { value: v, text: t })); return s; };
+  const btn = (text, fn, cls) => el("button", { class: `btn${cls ? " " + cls : ""}`, onclick: fn, text });
+  // two clicks to confirm (game views have no confirm dialogs)
+  const sure = (text, fn, cls) => { const b = btn(text, () => { if (b.dataset.arm) { fn(); return; } b.dataset.arm = "1"; b.textContent = "Click again to confirm"; setTimeout(() => { delete b.dataset.arm; b.textContent = text; }, 3000); }, cls); return b; };
+  const row = (...k) => el("div", { class: "row" }, ...k);
+  const group = (title, ...k) => el("div", { class: "group" }, el("div", { class: "gt", text: title }), ...k);
+  const PA = window.PinArt;
+  const badge = (p, size) => PA.badge(p, size);
+  const RARITY_NAMES = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
+  const rarityOf = (p) => (p && RARITY_NAMES[p.rarity]) ? p.rarity : "common";
+  const rarityTag = (p) => el("span", { class: `pr r-${rarityOf(p)}`, text: RARITY_NAMES[rarityOf(p)] });
+
+  let data = null, tab = "mine", editing = null;
+  const keep = { name: "" }; // the Award tab remembers the character name between redraws
+
+  function draw() {
+    const tabs = $("tabs"); tabs.textContent = "";
+    const list = [["mine", "My pins"]];
+    if (data && data.can && data.can.award) list.push(["award", "Award"]);
+    if (data && data.can && data.can.edit) list.push(["editor", "Pin Editor"]);
+    if (!list.some(([k]) => k === tab)) tab = "mine";
+    for (const [k, t] of list) tabs.append(el("button", { class: tab === k ? "on" : "", text: t, onclick: () => { tab = k; draw(); } }));
+    const m = $("main"); const top = m.scrollTop; m.textContent = "";
+    if (!data) return m.append(el("p", { class: "muted", text: "Opening your pin case..." }));
+    if (tab === "mine") drawMine(m); else if (tab === "award") drawAward(m); else drawEditor(m);
+    m.scrollTop = top;
+  }
+
+  function drawMine(m) {
+    m.append(el("h2", { text: "My pins" }));
+    m.append(el("p", { class: "hint", text: data.locked ? "Your pin was chosen for you by staff and can't be changed for now." : "Pins are awarded for deeds around the castle. Click one you own to wear it: it shows above your name." }));
+    const cat = data.catalog || [];
+    const worn = cat.find((p) => p.worn);
+    m.append(el("div", { class: "worn" }, worn ? badge(worn, 56) : null, el("span", { class: worn ? "pn" : "muted", text: worn ? `Wearing: ${worn.name}` : "You aren't wearing a pin." })));
+    if (!cat.length) return m.append(el("p", { class: "muted", text: "No pins yet." }));
+    const grid = el("div", { class: "pins" });
+    for (const p of [...cat.filter((x) => x.earned), ...cat.filter((x) => !x.earned)]) {
+      const card = el("div", { class: `pincard${p.worn ? " isworn" : ""}${p.earned ? "" : " locked"}`, title: p.reason || p.description || "",
+        onclick: () => { if (p.earned) send("wear", { pin: p.worn ? "" : p.id }); } });
+      card.append(badge(p, 72), el("span", { class: "pn", text: p.name }), rarityTag(p), el("span", { class: "pd", text: p.description || "" }));
+      if (p.bonusText) card.append(el("span", { class: "pb", text: `While worn: ${p.bonusText}` }));
+      card.append(el("span", { class: "ps", text: p.worn ? "Worn: click to take off" : p.earned ? (p.awardedBy ? `Awarded by ${p.awardedBy}` : "Click to wear") : "Not yet earned" }));
+      grid.append(card);
+    }
+    m.append(grid);
+  }
+
+  function drawAward(m) {
+    m.append(el("h2", { text: "Award pins and titles" }));
+    m.append(el("p", { class: "hint", text: "Type the character's full name. They don't need to be online." }));
+    const who = input("Character name", "wide"); who.value = keep.name; who.addEventListener("input", () => { keep.name = who.value; });
+    m.append(row(el("span", { text: "Character" }), who));
+    const pins = (data.all || []).map((p) => [p.id, `${p.name} (${p.metal})${p.hidden ? ", hidden" : ""}`]);
+    const pin = select(pins, "Choose a pin"); const why = input("Reason (optional)", "wide");
+    m.append(group("Pins", row(pin, why), row(
+      btn("Give pin", () => send("award", { name: who.value, pin: pin.value, reason: why.value })),
+      sure("Take pin back", () => send("award", { name: who.value, pin: pin.value, take: true })))));
+    if (data.can.edit) {
+      const wear = select(pins, "Pin they wear");
+      m.append(group("The pin they wear", row(wear,
+        btn("Put on", () => send("wear-for", { name: who.value, pin: wear.value, mode: "wear" })),
+        btn("Force & lock", () => send("wear-for", { name: who.value, pin: wear.value, mode: "force" })),
+        btn("Unlock", () => send("wear-for", { name: who.value, mode: "unlock" })),
+        btn("Take off", () => send("wear-for", { name: who.value, mode: "off" }))),
+        el("p", { class: "hint", text: "Put on gives the pin first if they don't have it. Force & lock also stops them changing it until you unlock it." })));
+    }
+    const title = input("Title, e.g. Head Girl", "wide");
+    const useColour = el("input", { type: "checkbox" }); const colour = el("input", { type: "color", value: "#e9d6a0" });
+    const FX = { "": "No effect", glow: "Glow", shimmer: "Shimmer", sparkle: "Sparkles", rainbow: "Rainbow", flame: "Flame", frost: "Frost", pulse: "Pulse" };
+    const fx = select((data.titleEffects || [""]).map((k) => [k, FX[k] || k]));
+    m.append(group("Title (shown above the name)", row(title), row(el("label", { class: "toggle" }, useColour, "Colour"), colour, el("span", { text: "Effect" }), fx),
+      row(btn("Set title", () => send("title", { name: who.value, title: title.value, colour: useColour.checked ? colour.value : "", effect: fx.value })),
+        sure("Clear title", () => send("title", { name: who.value, clear: true })))));
+  }
+
+  function drawEditor(m) {
+    const all = data.all || [], o = data.options || {};
+    m.append(el("h2", { text: "Pin Editor" }));
+    m.append(el("p", { class: "hint", text: "Choose a pin to change it, or start a new one. Hidden pins only show in My pins once awarded. Bonuses work while the pin is worn." }));
+    const list = el("div", { class: "pin-list" });
+    list.append(el("button", { class: editing === "new" ? "on" : "", onclick: () => { editing = "new"; draw(); } }, el("span", { text: "+", style: "font-size:40px;line-height:58px" }), el("span", { text: "New pin" })));
+    for (const p of all) {
+      const b = el("button", { class: editing === p.id ? "on" : "", onclick: () => { editing = p.id; draw(); } }, badge(p, 48), el("span", { text: p.name }));
+      if (rarityOf(p) !== "common") b.append(el("span", { class: `tag r-${rarityOf(p)}`, text: RARITY_NAMES[rarityOf(p)] }));
+      if (p.hidden) b.append(el("span", { class: "tag", text: "hidden" }));
+      if (p.bonuses && Object.keys(p.bonuses).length) b.append(el("span", { class: "tag", text: "bonus" }));
+      list.append(b);
+    }
+    m.append(list);
+    if (!editing) return;
+    const cur = editing === "new" ? null : all.find((p) => p.id === editing) || null;
+    const p = cur || { id: "", name: "", description: "", metal: "gold", emblem: "star" };
+    const name = input("Pin name", "wide"); name.value = p.name;
+    const desc = input("Description, e.g. Won the Duelling Club tournament", "wide"); desc.value = p.description || "";
+    const metal = select((o.metals || ["gold"]).map((x) => [x, x[0].toUpperCase() + x.slice(1)])); metal.value = p.metal || "gold";
+    const emblem = select((o.emblems || ["star"]).map((x) => [x, PA.EMBLEM_NAMES[x] || x])); emblem.value = PA.emblemId(p.emblem || "star");
+    const shape = select((o.shapes || ["shield"]).map((x) => [x, PA.SHAPE_NAMES[x] || x])); shape.value = PA.shapeId(p.shape || "shield");
+    const pfx = select((o.effects || [""]).map((x) => [x, PA.EFFECT_NAMES[x] || x])); pfx.value = p.effect || "";
+    const rarity = select((o.rarities || Object.keys(RARITY_NAMES)).map((x) => [x, RARITY_NAMES[x] || x])); rarity.value = rarityOf(p);
+    const hidden = el("input", { type: "checkbox" }); hidden.checked = !!p.hidden;
+    const B = p.bonuses || {};
+    const bonus = (key, label, unit, max) => { const i = el("input", { type: "number", min: "0", max: String(max), placeholder: "0", style: "width:90px" }); i.value = B[key] || ""; i.dataset.key = key; return [i, el("label", { class: "toggle" }, i, `${label} (${unit}, up to ${max})`)]; };
+    const inv = el("input", { type: "checkbox" }); inv.checked = !!B.invincible;
+    const bon = [bonus("health", "Max health", "+HP", 500), bonus("damage", "Spell damage dealt", "+%", 50), bonus("protection", "Damage taken", "-%", 50), bonus("broom", "Broom speed", "+%", 100), bonus("xp", "Experience gained", "+%", 100)];
+    const prev = el("div", { class: "pin-prev" });
+    const sizer = (label, val, lo, hi) => { const r = el("input", { type: "range", min: String(lo), max: String(hi), step: "5" }); r.value = String(Math.round((val || 1) * 100)); const out = el("span", { text: `${r.value}%` }); r.addEventListener("input", () => { out.textContent = `${r.value}%`; paint(); }); return [r, el("div", { class: "setting" }, el("span", { text: label }), r, out)]; };
+    const [szAll, szAllRow] = sizer("Overall size", p.scale, 50, 200), [szShape, szShapeRow] = sizer("Shape size", p.shapeScale, 50, 150), [szEm, szEmRow] = sizer("Emblem size", p.emblemScale, 40, 200);
+    const sizes = () => ({ scale: Number(szAll.value) / 100, shapeScale: Number(szShape.value) / 100, emblemScale: Number(szEm.value) / 100 });
+    function paint() { prev.textContent = ""; prev.append(badge({ metal: metal.value, emblem: emblem.value, shape: shape.value, effect: pfx.value, ...sizes() }, Math.round(110 * Number(szAll.value) / 100)), el("span", { class: "pn", text: name.value || "Pin name" }), rarityTag({ rarity: rarity.value }), el("span", { class: "pd", text: desc.value })); }
+    for (const n of [name, desc]) n.addEventListener("input", paint);
+    for (const n of [metal, emblem, shape, pfx, rarity]) n.addEventListener("change", paint);
+    paint();
+    const form = el("div", {},
+      row(name), row(desc),
+      row(el("span", { text: "Shape" }), shape, el("span", { text: "Metal" }), metal),
+      row(el("span", { text: "Emblem" }), emblem, el("span", { text: "Effect" }), pfx),
+      row(el("span", { text: "Rarity" }), rarity),
+      group("Size", szAllRow, szShapeRow, szEmRow, el("p", { class: "hint", text: "Overall size changes the pin above heads. Shape and emblem size change the art itself." })),
+      row(el("label", { class: "toggle" }, hidden, "Hidden: only shown in My pins once awarded")),
+      group("Bonuses while worn", row(el("label", { class: "toggle" }, inv, "Invincible: takes no damage at all")), ...bon.map(([, l]) => row(l))),
+      row(btn(cur ? "Save pin" : "Create pin", () => {
+        const bonuses = {}; for (const [i] of bon) if (Number(i.value)) bonuses[i.dataset.key] = Number(i.value); if (inv.checked) bonuses.invincible = 1;
+        send("pin-save", { id: cur ? cur.id : "", name: name.value, description: desc.value, metal: metal.value, emblem: emblem.value, shape: shape.value, effect: pfx.value, rarity: rarity.value, ...sizes(), hidden: hidden.checked, bonuses });
+        if (!cur) editing = null;
+      }), cur ? sure("Delete pin", () => { send("pin-delete", { id: cur.id }); editing = null; }, "wax") : null));
+    m.append(el("div", { class: "pin-ed" }, form, prev));
+  }
+
+  let toastTimer = 0;
+  on("toast", (t) => { if (!t.text) return; const n = $("toast"); n.textContent = t.text; n.className = `show${t.error ? " err" : ""}`; clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.className = ""; }, 3500); });
+  on("bundle", (b) => { data = b; draw(); });
+  $("close").addEventListener("click", () => send("close"));
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") send("close"); });
+  draw();
+  send("ready");
+})();
+</script>
+</body>
+</html>

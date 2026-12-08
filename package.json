@@ -1,0 +1,95 @@
+{
+    "name":  "hogwarts-pins",
+    "version":  "1.0.0",
+    "description":  "Collectable pins, titles and bespoke name plates, with an in-game Pin Editor. Needs hmp-core and hmp-mysql (HogwartsMP Foundations).",
+    "mafiahub":  {
+                     "serverScripts":  [
+                                           "dist/server.js"
+                                       ],
+                     "clientScripts":  [
+                                           "dist/client.js"
+                                       ],
+                     "files":  [
+                                   "dist/client.js",
+                                   "ui/menu.html",
+                                   "ui/pins.html",
+                                   "ui/pinart.js",
+                                   "ui/fonts/OptimusPrinceps.ttf",
+                                   "ui/fonts/OptimusPrincepsSemiBold.ttf",
+                                   "ui/pins/e-admin.png",
+                                   "ui/pins/e-book.png",
+                                   "ui/pins/e-books.png",
+                                   "ui/pins/e-broom.png",
+                                   "ui/pins/e-castle.png",
+                                   "ui/pins/e-cauldron.png",
+                                   "ui/pins/e-chessknight.png",
+                                   "ui/pins/e-compass.png",
+                                   "ui/pins/e-compassstar.png",
+                                   "ui/pins/e-crown.png",
+                                   "ui/pins/e-crystalball.png",
+                                   "ui/pins/e-flask.png",
+                                   "ui/pins/e-gm.png",
+                                   "ui/pins/e-goblet.png",
+                                   "ui/pins/e-hourglass.png",
+                                   "ui/pins/e-hshield.png",
+                                   "ui/pins/e-key.png",
+                                   "ui/pins/e-knight.png",
+                                   "ui/pins/e-laurelbranch.png",
+                                   "ui/pins/e-letter.png",
+                                   "ui/pins/e-lion.png",
+                                   "ui/pins/e-medal.png",
+                                   "ui/pins/e-owl.png",
+                                   "ui/pins/e-potion.png",
+                                   "ui/pins/e-prefect.png",
+                                   "ui/pins/e-quill.png",
+                                   "ui/pins/e-ribbonbanner.png",
+                                   "ui/pins/e-scroll.png",
+                                   "ui/pins/e-sealedscroll.png",
+                                   "ui/pins/e-snitch.png",
+                                   "ui/pins/e-sortinghat.png",
+                                   "ui/pins/e-spectacles.png",
+                                   "ui/pins/e-stag.png",
+                                   "ui/pins/e-star.png",
+                                   "ui/pins/e-starshield.png",
+                                   "ui/pins/e-trophy.png",
+                                   "ui/pins/e-wand.png",
+                                   "ui/pins/e-wands.png",
+                                   "ui/pins/e-wingedkey.png",
+                                   "ui/pins/e-wreath.png",
+                                   "ui/pins/s-arch.png",
+                                   "ui/pins/s-banner.png",
+                                   "ui/pins/s-cartouche.png",
+                                   "ui/pins/s-castlebanner.png",
+                                   "ui/pins/s-compass.png",
+                                   "ui/pins/s-diamond.png",
+                                   "ui/pins/s-heater.png",
+                                   "ui/pins/s-hexagon.png",
+                                   "ui/pins/s-laurel.png",
+                                   "ui/pins/s-ornate.png",
+                                   "ui/pins/s-oval.png",
+                                   "ui/pins/s-plaque.png",
+                                   "ui/pins/s-ribbon.png",
+                                   "ui/pins/s-round.png",
+                                   "ui/pins/s-shield.png",
+                                   "ui/pins/s-starburst.png",
+                                   "ui/pins/s-tablet.png",
+                                   "ui/pins/s-wreath.png"
+                               ],
+                     "exports":  [
+                                     "pins"
+                                 ],
+                     "resourceDependencies":  [
+                                                  {
+                                                      "version":  "0.12.0",
+                                                      "name":  "hmp-mysql"
+                                                  },
+                                                  {
+                                                      "version":  "0.12.0",
+                                                      "name":  "hmp-core"
+                                                  }
+                                              ],
+                     "errorBehavior":  "stop",
+                     "priority":  -150
+                 },
+    "license":  "MIT"
+}
